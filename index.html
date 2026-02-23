@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>memori · ocean depth</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background-color: #0A1F44; /* deep sea */
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        /* aplikasi utama mengikuti tema ocean depth */
+        .game-wrapper {
+            width: 100%;
+            max-width: 780px;
+            background-color: #1A2E5C; /* ocean blue */
+            border-radius: 42px;
+            padding: 28px 28px 32px;
+            box-shadow: 0 25px 40px rgba(0, 10, 30, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+            border: 1px solid #2D4480;
+        }
+
+        /* header dengan nuansa ombak */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            padding: 0 6px;
+        }
+
+        .title-section {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .title-section h1 {
+            font-size: 2rem;
+            font-weight: 500;
+            background: linear-gradient(135deg, #8AC6D0, #48CAE4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 5px #0A2A5A;
+        }
+
+        .title-section span {
+            color: #8AC6D0; /* seafoam */
+            font-size: 0.9rem;
+            font-weight: 300;
+            background: #0A2A5A;
+            padding: 4px 10px;
+            border-radius: 40px;
+            border: 1px solid #48CAE4;
+        }
+
+        /* panel statistik dengan nuansa laut */
+        .stats-panel {
+            display: flex;
+            gap: 24px;
+            background: #0A2A5A; /* deeper sea */
+            padding: 10px 22px;
+            border-radius: 40px;
+            border: 1px solid #48CAE4;
+            box-shadow: inset 0 2px 5px #041A38;
+        }
+
+        .stat {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .stat-label {
+            color: #8AC6D0; /* seafoam */
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 300;
+        }
+
+        .stat-number {
+            color: #F8F9FA; /* white foam */
+            font-size: 1.6rem;
+            font-weight: 600;
+            line-height: 1;
+            text-shadow: 0 0 8px #48CAE4;
+        }
+
+        /* tombol reset seperti mutiara laut */
+        .btn-reset {
+            background: #1A4A7A;
+            border: none;
+            color: #8AC6D0;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid #48CAE4;
+            box-shadow: 0 8px 0 #0A2A5A, 0 0 10px #48CAE4;
+        }
+
+        .btn-reset:hover {
+            background: #1F5A90;
+            color: #F8F9FA;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 0 #0A2A5A, 0 0 18px #8AC6D0;
+        }
+
+        .btn-reset:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #0A2A5A, 0 0 15px #48CAE4;
+        }
+
+        /* grid memory 4x4 */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin: 30px 0 20px;
+        }
+
+        /* desain kartu dengan nuansa ombak & karang */
+        .card {
+            aspect-ratio: 1/1;
+            background: #0A2A5A; /* deep navy */
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s ease;
+            border: 2px solid #2D5F8C;
+            box-shadow: 0 12px 0 #041A38, 0 6px 16px rgba(0,0,0,0.8);
+            transform: translateY(0);
+            position: relative;
+        }
+
+        .card:hover {
+            border-color: #48CAE4; /* aqua wave */
+            transform: translateY(-4px);
+            box-shadow: 0 14px 0 #041A38, 0 10px 20px #000000;
+        }
+
+        /* konten kartu (emoji atau '?') */
+        .card-content {
+            font-size: 3.2rem;
+            line-height: 1;
+            filter: drop-shadow(0 4px 3px black);
+            transition: 0.15s;
+            color: #F8F9FA; /* white foam */
+        }
+
+        /* default tertutup pakai '?' — diatur JS, tapi kita kasih gaya */
+        .card .card-content {
+            font-weight: 600;
+        }
+
+        /* kartu flipped — tampilkan emoji dengan warna cerah */
+        .card.flipped .card-content {
+            color: #FF9F1C; /* coral reef – aksen hangat */
+            text-shadow: 0 0 10px #FF9F1C;
+        }
+
+        /* kartu matched — berkilau dengan warna aqua */
+        .card.matched {
+            border-color: #FF9F1C; /* coral */
+            background: #1A5F7A;
+            box-shadow: 0 8px 0 #0A3A50, 0 0 20px #FF9F1C;
+            cursor: default;
+            opacity: 0.95;
+            transform: scale(0.98);
+            animation: gentleWave 2s infinite ease-in-out;
+        }
+
+        .card.matched .card-content {
+            color: #F8F9FA;
+            text-shadow: 0 0 15px #FF9F1C, 0 0 30px #48CAE4;
+        }
+
+        /* animasi ombak lembut untuk kartu yang sudah cocok */
+        @keyframes gentleWave {
+            0% { border-color: #FF9F1C; box-shadow: 0 8px 0 #0A3A50, 0 0 15px #FF9F1C; }
+            50% { border-color: #48CAE4; box-shadow: 0 8px 0 #0A3A50, 0 0 25px #48CAE4; }
+            100% { border-color: #FF9F1C; box-shadow: 0 8px 0 #0A3A50, 0 0 15px #FF9F1C; }
+        }
+
+        /* footer kecil bertema laut */
+        .footer {
+            display: flex;
+            justify-content: center;
+            color: #48CAE4;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 8px;
+            opacity: 0.9;
+            text-shadow: 0 2px 4px #0A1F44;
+        }
+
+        .footer span::before {
+            content: '🌊';
+            margin-right: 8px;
+            opacity: 0.7;
+        }
+
+        .footer span::after {
+            content: '🌊';
+            margin-left: 8px;
+            opacity: 0.7;
+        }
+
+        /* transisi halus */
+        .card, .btn-reset {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* responsive */
+        @media (max-width: 500px) {
+            .game-wrapper { padding: 16px; }
+            .title-section h1 { font-size: 1.6rem; }
+            .stat-number { font-size: 1.3rem; }
+            .stats-panel { padding: 8px 14px; gap: 15px; }
+            .card-content { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- aplikasi utama bernuansa ocean depth -->
+    <div class="game-wrapper">
+        <div class="header">
+            <div class="title-section">
+                <h1>🐚 kedalaman</h1>
+                <span>oceancard</span>
+            </div>
+            <div class="stats-panel">
+                <div class="stat">
+                    <span class="stat-label">gerak</span>
+                    <span class="stat-number" id="moveDisplay">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">sisa</span>
+                    <span class="stat-number" id="pairDisplay">8</span>
+                </div>
+            </div>
+            <button class="btn-reset" id="resetGameBtn" aria-label="putar ombak">↻</button>
+        </div>
+
+        <!-- grid 4x4 (8 pasang) -->
+        <div class="memory-grid" id="memoryGrid"></div>
+
+        <div class="footer">
+            <span>samudra memori</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ----- tema ocean depth : emoji lautan -----
+            const SEA_CREATURES = [
+                '🐠',  // ikan
+                '🐟',  // ikan
+                '🐡',  // buntal
+                '🐙',  // gurita
+                '🦑',  // cumi
+                '🐬',  // lumba-lumba
+                '🐳',  // paus
+                '🦀'   // kepiting
+            ];  // 8 pasangan = 16 kartu
+
+            const TOTAL_PAIRS = 8;
+            const TOTAL_CARDS = TOTAL_PAIRS * 2;  // 16
+
+            // elemen DOM
+            const gridEl = document.getElementById('memoryGrid');
+            const moveSpan = document.getElementById('moveDisplay');
+            const pairSpan = document.getElementById('pairDisplay');
+            const resetBtn = document.getElementById('resetGameBtn');
+
+            // state utama
+            let cardsValues = [];            // emoji tiap index
+            let matched = new Array(TOTAL_CARDS).fill(false);
+            let flippedIndices = [];          // index kartu terbuka (max 2)
+            let lock = false;
+            let moves = 0;
+            let pairsFound = 0;
+
+            // helper update angka
+            function updateStats() {
+                moveSpan.textContent = moves;
+                pairSpan.textContent = TOTAL_PAIRS - pairsFound;
+            }
+
+            // acak array (Fisher-Yates)
+            function shuffleArray(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            // inisialisasi / reset semua
+            function initGame() {
+                // siapkan nilai kartu: setiap emoji dua kali
+                let deck = [];
+                SEA_CREATURES.forEach(emoji => {
+                    deck.push(emoji, emoji);
+                });
+                // acak
+                cardsValues = shuffleArray(deck.slice());
+                matched.fill(false);
+                flippedIndices = [];
+                lock = false;
+                moves = 0;
+                pairsFound = 0;
+                updateStats();
+                renderBoard();
+            }
+
+            // render kartu dari array cardsValues dan matched
+            function renderBoard() {
+                let html = '';
+                for (let i = 0; i < TOTAL_CARDS; i++) {
+                    const emoji = cardsValues[i];
+                    const isMatched = matched[i];
+                    // class base
+                    let cardClass = 'card';
+                    if (isMatched) {
+                        cardClass += ' matched';
+                    }
+                    // tampilkan konten: jika matched tampilkan emoji, jika tidak tampilkan '?'
+                    // nanti di-handle juga oleh class flipped
+                    const content = isMatched ? emoji : '?';
+                    html += `<div class="${cardClass}" data-index="${i}" data-emoji="${emoji}">
+                        <span class="card-content">${content}</span>
+                    </div>`;
+                }
+                gridEl.innerHTML = html;
+
+                // pasang event listener ke semua kartu
+                document.querySelectorAll('.card').forEach(card => {
+                    card.addEventListener('click', cardClickHandler);
+                });
+            }
+
+            // handler klik kartu
+            function cardClickHandler(e) {
+                const card = e.currentTarget;
+                const index = parseInt(card.dataset.index, 10);
+
+                // cegah jika: dikunci / sudah cocok / sedang terbuka (flippedIndices contains index)
+                if (lock) return;
+                if (matched[index]) return;
+                if (flippedIndices.includes(index)) return;
+
+                // jika sudah ada 2 kartu terbuka, seharusnya terkunci, tapi jaga-jaga
+                if (flippedIndices.length === 2) return;
+
+                // buka kartu
+                openCard(card, index);
+
+                // simpan index
+                flippedIndices.push(index);
+
+                // jika genap dua, proses pengecekan
+                if (flippedIndices.length === 2) {
+                    // tambah gerakan
+                    moves++;
+                    updateStats();
+
+                    const idxA = flippedIndices[0];
+                    const idxB = flippedIndices[1];
+                    const match = (cardsValues[idxA] === cardsValues[idxB]);
+
+                    if (match) {
+                        // KEDUA COCOK
+                        matched[idxA] = true;
+                        matched[idxB] = true;
+                        pairsFound++;
+                        updateStats();
+
+                        // update tampilan kedua kartu jadi matched
+                        const cardA = document.querySelector(`.card[data-index="${idxA}"]`);
+                        const cardB = document.querySelector(`.card[data-index="${idxB}"]`);
+                        if (cardA) {
+                            cardA.classList.add('matched');
+                            cardA.classList.remove('flipped');
+                            cardA.querySelector('.card-content').textContent = cardsValues[idxA];
+                        }
+                        if (cardB) {
+                            cardB.classList.add('matched');
+                            cardB.classList.remove('flipped');
+                            cardB.querySelector('.card-content').textContent = cardsValues[idxB];
+                        }
+
+                        // kosongkan flippedIndices
+                        flippedIndices = [];
+
+                        // jika semua pasangan ditemukan, tampilkan notifikasi ocean
+                        if (pairsFound === TOTAL_PAIRS) {
+                            setTimeout(() => {
+                                alert('🌊✨ semua makhluk laut berkumpul! selamat! ✨🐚');
+                            }, 80);
+                        }
+                    } else {
+                        // TIDAK COCOK : kunci papan, delay lalu tutup
+                        lock = true;
+                        setTimeout(() => {
+                            // tutup kedua kartu (kembalikan jadi '?')
+                            closeCards(flippedIndices);
+                            // reset flipped, buka kunci
+                            flippedIndices = [];
+                            lock = false;
+                        }, 800);
+                    }
+                }
+            }
+
+            // buka kartu: set class flipped dan tampilkan emoji
+            function openCard(cardEl, idx) {
+                const span = cardEl.querySelector('.card-content');
+                if (span) {
+                    span.textContent = cardsValues[idx];   // tampilkan ikan/emoji
+                }
+                cardEl.classList.add('flipped');
+            }
+
+            // tutup kartu (kembalikan ke '?') untuk indeks dalam array, asalkan masih belum matched
+            function closeCards(indices) {
+                indices.forEach(idx => {
+                    // pastikan kartu belum matched (keamanan ganda)
+                    if (!matched[idx]) {
+                        const card = document.querySelector(`.card[data-index="${idx}"]`);
+                        if (card) {
+                            const span = card.querySelector('.card-content');
+                            if (span) {
+                                span.textContent = '?';
+                            }
+                            card.classList.remove('flipped');
+                        }
+                    }
+                });
+            }
+
+            // reset game dari tombol
+            function resetGame() {
+                initGame();
+            }
+
+            // event tombol reset
+            resetBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                resetGame();
+            });
+
+            // start!
+            initGame();
+
+            // sedikit tambahan: sentuhan tema ombak pada console (ga penting, buat senang-senang)
+            console.log('🌊🐠 ocean depth memory — selamat bermain!');
+        })();
+    </script>
+</body>
+</html>
